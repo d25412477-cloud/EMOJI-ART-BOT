@@ -14,7 +14,6 @@ log = logging.getLogger(__name__)
 ON = "🟦"
 OFF = "⬛"
 
-# 5x7 pixel font. Cyrillic letters are mapped to their closest Latin shapes.
 FONT = {
     "A":["01110","10001","10001","11111","10001","10001","10001"],
     "B":["11110","10001","10001","11110","10001","10001","11110"],
@@ -64,19 +63,16 @@ TRANSLIT = {
     "П":"N","Р":"P","С":"C","Т":"T","У":"Y","Ф":"O","Х":"X","Ц":"U",
     "Ч":"4","Ш":"W","Щ":"W","Ъ":"","Ы":"B","Ь":"","Э":"E","Ю":"O","Я":"R",
 }
-
 ART = {
-    "heart": "⬛🟥⬛⬛⬛🟥⬛\n🟥🟥🟥⬛🟥🟥🟥\n🟥🟥🟥🟥🟥🟥🟥\n⬛🟥🟥🟥🟥🟥⬛\n⬛⬛🟥🟥🟥⬛⬛\n⬛⬛⬛🟥⬛⬛⬛",
-    "cat": "⬛⬛🐱⬛⬛🐱⬛⬛\n⬛🐱🟨🟨🟨🟨🐱⬛\n🐱🟨⬛🟨⬛🟨⬛🐱\n🐱🟨🟨⬛🟨🟨🟨🐱\n⬛🐱🟨🟨🟨🟨🐱⬛\n⬛⬛🐱🐱🐱🐱⬛⬛",
-    "smile": "⬛🟨🟨🟨🟨🟨⬛\n🟨⬛⬛🟨⬛⬛🟨\n🟨⬛⬛🟨⬛⬛🟨\n🟨🟨⬛⬛⬛🟨🟨\n⬛🟨🟨🟨🟨🟨⬛",
-    "star": "⬛⬛⬛⭐⬛⬛⬛\n⬛⬛⭐🟨⭐⬛⬛\n⭐⭐🟨🟨🟨⭐⭐\n⬛⭐🟨🟨🟨⭐⬛\n⬛⭐🟨⬛🟨⭐⬛\n⭐⬛⬛⬛⬛⬛⭐",
-    "house": "⬛⬛⬛🏠⬛⬛⬛\n⬛⬛🟥🟥🟥⬛⬛\n⬛🟥🟥🟥🟥🟥⬛\n🟫🟫🟫🟫🟫🟫🟫\n🟫⬜⬜🟫⬜⬜🟫\n🟫⬜⬜🟫⬜⬜🟫",
+    "heart":"⬛🟥⬛⬛⬛🟥⬛\n🟥🟥🟥⬛🟥🟥🟥\n🟥🟥🟥🟥🟥🟥🟥\n⬛🟥🟥🟥🟥🟥⬛\n⬛⬛🟥🟥🟥⬛⬛\n⬛⬛⬛🟥⬛⬛⬛",
+    "cat":"⬛⬛🐱⬛⬛🐱⬛⬛\n⬛🐱🟨🟨🟨🟨🐱⬛\n🐱🟨⬛🟨⬛🟨⬛🐱\n🐱🟨🟨⬛🟨🟨🟨🐱\n⬛🐱🟨🟨🟨🟨🐱⬛\n⬛⬛🐱🐱🐱🐱⬛⬛",
+    "smile":"⬛🟨🟨🟨🟨🟨⬛\n🟨⬛⬛🟨⬛⬛🟨\n🟨⬛⬛🟨⬛⬛🟨\n🟨🟨⬛⬛⬛🟨🟨\n⬛🟨🟨🟨🟨🟨⬛",
+    "star":"⬛⬛⬛⭐⬛⬛⬛\n⬛⬛⭐🟨⭐⬛⬛\n⭐⭐🟨🟨🟨⭐⭐\n⬛⭐🟨🟨🟨⭐⬛\n⬛⭐🟨⬛🟨⭐⬛\n⭐⬛⬛⬛⬛⬛⭐",
+    "house":"⬛⬛⬛🏠⬛⬛⬛\n⬛⬛🟥🟥🟥⬛⬛\n⬛🟥🟥🟥🟥🟥⬛\n🟫🟫🟫🟫🟫🟫🟫\n🟫⬜⬜🟫⬜⬜🟫\n🟫⬜⬜🟫⬜⬜🟫",
 }
 
 def make_text_art(value: str) -> str:
-    value = value.upper()
-    value = "".join(TRANSLIT.get(ch, ch) for ch in value)
-    value = value[:18]
+    value = "".join(TRANSLIT.get(ch, ch) for ch in value.upper())[:18]
     if not value:
         return "Напиши текст после команды, например: /text HELLO"
     rows = []
@@ -92,15 +88,9 @@ def make_text_art(value: str) -> str:
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
         "🎨 Привет! Я EMOJI ART BOT. Рисую фигурки и надписи из эмодзи.\n\n"
-        "Команды:\n"
-        "/text слово или фраза — надпись из эмодзи\n"
-        "/draw heart — сердце\n"
-        "/draw cat — котик\n"
-        "/draw smile — улыбка\n"
-        "/draw star — звезда\n"
-        "/draw house — дом\n"
-        "/random — случайный рисунок\n"
-        "/help — помощь"
+        "Команды:\n/text слово или фраза — надпись из эмодзи\n"
+        "/draw heart — сердце\n/draw cat — котик\n/draw smile — улыбка\n"
+        "/draw star — звезда\n/draw house — дом\n/random — случайный рисунок\n/help — помощь"
     )
 
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -114,7 +104,7 @@ async def text_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(make_text_art(value))
 
 async def draw_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    name = (context.args[0].lower() if context.args else "")
+    name = context.args[0].lower() if context.args else ""
     aliases = {"сердце":"heart","кот":"cat","котик":"cat","улыбка":"smile","звезда":"star","дом":"house"}
     name = aliases.get(name, name)
     if name not in ART:
@@ -128,16 +118,26 @@ async def random_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 def main():
     token = os.getenv("BOT_TOKEN")
+    public_url = os.getenv("RENDER_EXTERNAL_URL")
+    port = int(os.getenv("PORT", "10000"))
     if not token:
-        raise RuntimeError("Не задан BOT_TOKEN. Добавь токен в переменные окружения хостинга.")
+        raise RuntimeError("Не задан BOT_TOKEN в Environment Variables.")
+    if not public_url:
+        raise RuntimeError("Render не передал RENDER_EXTERNAL_URL.")
     app = Application.builder().token(token).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("help", help_command))
     app.add_handler(CommandHandler("text", text_command))
     app.add_handler(CommandHandler("draw", draw_command))
     app.add_handler(CommandHandler("random", random_command))
-    log.info("EMOJI ART BOT is starting")
-    app.run_polling()
+    log.info("Starting EMOJI ART BOT in webhook mode")
+    app.run_webhook(
+        listen="0.0.0.0",
+        port=port,
+        url_path=token,
+        webhook_url=f"{public_url.rstrip('/')}/{token}",
+        allowed_updates=Update.ALL_TYPES,
+    )
 
 if __name__ == "__main__":
     main()
