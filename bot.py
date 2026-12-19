@@ -2,8 +2,8 @@ import logging
 import os
 import random
 
-from telegram import Update
-from telegram.ext import Application, CommandHandler, ContextTypes
+from telegram import Update, InlineQueryResultArticle, InputTextMessageContent
+from telegram.ext import Application, CommandHandler, InlineQueryHandler, ContextTypes
 
 logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
@@ -90,7 +90,8 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "🎨 Привет! Я EMOJI ART BOT. Рисую фигурки и надписи из эмодзи.\n\n"
         "Команды:\n/text слово или фраза — надпись из эмодзи\n"
         "/draw heart — сердце\n/draw cat — котик\n/draw smile — улыбка\n"
-        "/draw star — звезда\n/draw house — дом\n/random — случайный рисунок\n/help — помощь"
+        "/draw star — звезда\n/draw house — дом\n/random — случайный рисунок\n/help — помощь\n\n"
+        "В чате с другом напиши @имя_бота heart или @имя_бота text привет"
     )
 
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -116,6 +117,38 @@ async def random_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     name = random.choice(list(ART))
     await update.message.reply_text(f"🎲 {name}\n{ART[name]}")
 
+async def inline_query(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    query = (update.inline_query.query or "").strip()
+    if not query:
+        text = "🎨 Напиши: heart, cat, smile, star, house или text привет"
+        title = "Как пользоваться EMOJI ART BOT"
+    else:
+        parts = query.split(maxsplit=1)
+        command = parts[0].lower()
+        aliases = {"сердце":"heart","кот":"cat","котик":"cat","улыбка":"smile","звезда":"star","дом":"house"}
+        command = aliases.get(command, command)
+        if command == "random":
+            command = random.choice(list(ART))
+        if command in ART and len(parts) == 1:
+            text = ART[command]
+            title = f"Рисунок: {command}"
+        elif command in ("text", "текст") and len(parts) > 1:
+            text = make_text_art(parts[1])
+            title = f"Надпись: {parts[1][:30]}"
+        elif command in FONT or len(parts) == 1:
+            text = make_text_art(query)
+            title = f"Надпись: {query[:30]}"
+        else:
+            text = "Попробуй: heart, cat, smile, star, house или text привет"
+            title = "Подсказка по рисункам"
+    result = InlineQueryResultArticle(
+        id="emoji_art_result",
+        title=title,
+        description="Нажми, чтобы отправить рисунок в чат",
+        input_message_content=InputTextMessageContent(text),
+    )
+    await update.inline_query.answer([result], cache_time=1, is_personal=True)
+
 def main():
     token = os.getenv("BOT_TOKEN")
     public_url = os.getenv("RENDER_EXTERNAL_URL")
@@ -130,6 +163,7 @@ def main():
     app.add_handler(CommandHandler("text", text_command))
     app.add_handler(CommandHandler("draw", draw_command))
     app.add_handler(CommandHandler("random", random_command))
+    app.add_handler(InlineQueryHandler(inline_query))
     log.info("Starting EMOJI ART BOT in webhook mode")
     app.run_webhook(
         listen="0.0.0.0",
